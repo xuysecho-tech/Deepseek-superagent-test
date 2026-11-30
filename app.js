@@ -572,6 +572,7 @@
     saveTodos();
     render();
     announce(todo.done ? `已完成「${todo.title}」` : `已恢复「${todo.title}」`);
+    if (todo.done) fishOnTaskDone(todo);
   }
 
   function deleteTodo(id) {
@@ -742,6 +743,436 @@
     undoState = null;
   }
 
+  // ---- 鲸鱼娘挂件（内部沿用 fish 前缀以复用互动逻辑） ----
+
+  const FISH_STATE_KEY = "simple-todo:fish";
+  const FISH_SLEEP_DELAY = 75000;
+  const FISH_SPEECH_DURATION = 4400;
+  const FISH_DRAG_THRESHOLD = 5;
+
+  const fish = {
+    root: document.querySelector("#fish-widget"),
+    button: document.querySelector("#fish-pet"),
+    bubble: document.querySelector("#fish-bubble"),
+    bubbleText: document.querySelector("#fish-bubble-text"),
+    effects: document.querySelector("#fish-effects"),
+    pupils: Array.from(document.querySelectorAll(".fish__pupil-group")),
+  };
+
+  const fishState = {
+    x: 0,
+    y: 0,
+    width: 0,
+    height: 0,
+    pets: 0,
+    facing: 1,
+    sleeping: false,
+    dragging: false,
+    pointerId: null,
+    startX: 0,
+    startY: 0,
+    originX: 0,
+    originY: 0,
+    lastClientX: 0,
+    suppressClickUntil: 0,
+    speechTimer: null,
+    sleepTimer: null,
+    hopTimer: null,
+    dropTimer: null,
+    tiltTimer: null,
+    tiltFrame: 0,
+    tiltValue: 0,
+    eyeFrame: 0,
+    pointer: null,
+    lastLine: -1,
+  };
+
+  const FISH_DRAG_LINES = ["放我下来！我晕船！", "鱼片，要带我去哪儿？", "轻点轻点，头发要乱了。"];
+  const FISH_DROP_LINES = ["这里还行，勉强待着。", "我的白饭呢？", "别把我放那么高啦。"];
+
+  function fishReducedMotion() {
+    return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function fishPick(lines) {
+    if (lines.length === 0) return "";
+    let index = Math.floor(Math.random() * lines.length);
+    if (index === fishState.lastLine) index = (index + 1) % lines.length;
+    fishState.lastLine = index;
+    return lines[index];
+  }
+
+  function fishPetLine(remaining) {
+    const lines = [
+      "咕噜咕噜……白饭真香。",
+      "才、才不是胖！这叫圆润！",
+      "鱼片，找我干嘛？",
+      "摸鱼一分钟，快乐六十秒。",
+      "哼，勉强让你摸一下。",
+      "再摸要收费的，收一碗白饭。",
+      "我、我才没有偷懒，我在思考。",
+      `偷偷告诉你：你一共摸了我 ${fishState.pets} 次。`,
+    ];
+    if (remaining > 0) lines.push(`今日待办还剩 ${remaining} 项，别偷懒哦。`);
+    else lines.push("今天的都做完啦，可以吃白饭了吗？");
+    const hour = new Date().getHours();
+    if (hour >= 23 || hour < 6) lines.push("这么晚还不睡？鱼片也要休息。");
+    if (fishState.pets > 0 && fishState.pets % 10 === 0) {
+      return `第 ${fishState.pets} 次摸鱼，我记小本本上了。`;
+    }
+    return fishPick(lines);
+  }
+
+  function fishTaskDoneLine(remaining, isToday) {
+    if (isToday && remaining === 0) {
+      return fishPick(["今天的都做完啦！白饭时间到！", "全部搞定，我勉强夸你一句：真棒。", "收工！我要去干饭了。"]);
+    }
+    if (isToday) {
+      return fishPick([
+        `又完成一项，还剩 ${remaining} 项，继续。`,
+        `干得不错嘛，鱼片。还剩 ${remaining} 项。`,
+        `哼，效率还可以，还剩 ${remaining} 项。`,
+      ]);
+    }
+    return fishPick(["完成一项！离白饭又近一步。", "干得漂亮，鱼片。", "我看到了，继续加油。"]);
+  }
+
+  function fishLoad() {
+    try {
+      const raw = localStorage.getItem(FISH_STATE_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || typeof data !== "object") return null;
+      const x = Number(data.x);
+      const y = Number(data.y);
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return null;
+      const pets = Number(data.pets);
+      return { x, y, pets: Number.isFinite(pets) && pets > 0 ? Math.floor(pets) : 0 };
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function fishSave() {
+    try {
+      localStorage.setItem(FISH_STATE_KEY, JSON.stringify({ x: fishState.x, y: fishState.y, pets: fishState.pets }));
+    } catch (error) {
+      // 位置无法保存时挂件仍可正常使用。
+    }
+  }
+
+  function fishMeasure() {
+    if (!fish.root) return;
+    fishState.width = fish.root.offsetWidth;
+    fishState.height = fish.root.offsetHeight;
+  }
+
+  function fishClamp(value, min, max) {
+    return Math.min(Math.max(value, min), Math.max(min, max));
+  }
+
+  function fishPlace(x, y, persist) {
+    if (!fish.root) return;
+    const margin = 6;
+    const maxX = window.innerWidth - fishState.width - margin;
+    const maxY = window.innerHeight - fishState.height - margin;
+    fishState.x = Math.round(fishClamp(x, margin, maxX));
+    fishState.y = Math.round(fishClamp(y, margin, maxY));
+    fish.root.style.transform = `translate3d(${fishState.x}px, ${fishState.y}px, 0)`;
+    if (persist) fishSave();
+  }
+
+  function fishPositionBubble() {
+    if (!fish.bubble || fish.bubble.hidden) return;
+    const rect = fish.root.getBoundingClientRect();
+    const bubbleWidth = fish.bubble.offsetWidth;
+    const bubbleHeight = fish.bubble.offsetHeight;
+    const margin = 10;
+    const gap = 12;
+    const defaultLeft = rect.left + rect.width / 2 - bubbleWidth / 2;
+    const maxLeft = window.innerWidth - margin - bubbleWidth;
+    const shift = Math.min(Math.max(defaultLeft, margin), Math.max(margin, maxLeft)) - defaultLeft;
+    fish.bubble.style.setProperty("--bubble-shift", `${Math.round(shift)}px`);
+    fish.bubble.classList.toggle("is-below", rect.top - gap - bubbleHeight < margin);
+  }
+
+  function fishSpeak(text, duration = FISH_SPEECH_DURATION) {
+    if (!fish.bubble || !text) return;
+    window.clearTimeout(fishState.speechTimer);
+    fish.bubble.hidden = false;
+    fish.bubble.classList.remove("is-visible", "is-below");
+    fish.bubble.style.setProperty("--bubble-shift", "0px");
+    fish.bubbleText.textContent = text;
+    void fish.bubble.offsetWidth;
+    fishPositionBubble();
+    fish.bubble.classList.add("is-visible");
+    fishState.speechTimer = window.setTimeout(fishHideBubble, duration);
+  }
+
+  function fishHideBubble() {
+    window.clearTimeout(fishState.speechTimer);
+    fishState.speechTimer = null;
+    if (!fish.bubble) return;
+    fish.bubble.classList.remove("is-visible");
+    window.setTimeout(() => {
+      if (!fish.bubble.classList.contains("is-visible")) fish.bubble.hidden = true;
+    }, 180);
+  }
+
+  function fishArmSleep() {
+    window.clearTimeout(fishState.sleepTimer);
+    fishState.sleepTimer = window.setTimeout(() => {
+      if (fishState.dragging) {
+        fishArmSleep();
+        return;
+      }
+      fishState.sleeping = true;
+      fish.root.classList.add("is-sleeping");
+      fishResetPupils();
+    }, FISH_SLEEP_DELAY);
+  }
+
+  function fishWake() {
+    if (!fish.root) return;
+    if (fishState.sleeping) {
+      fishState.sleeping = false;
+      fish.root.classList.remove("is-sleeping");
+    }
+    fishArmSleep();
+  }
+
+  function fishResetPupils() {
+    for (const pupil of fish.pupils) pupil.style.transform = "";
+  }
+
+  function fishTrackPointer(event) {
+    if (!fish.root || fishState.sleeping || fishState.dragging) return;
+    fishState.pointer = { x: event.clientX, y: event.clientY };
+    if (fishState.eyeFrame) return;
+    fishState.eyeFrame = window.requestAnimationFrame(() => {
+      fishState.eyeFrame = 0;
+      const pointer = fishState.pointer;
+      if (!pointer || fishState.sleeping || fishState.dragging) return;
+      const rect = fish.button.getBoundingClientRect();
+      const dx = pointer.x - (rect.left + rect.width / 2);
+      const dy = pointer.y - (rect.top + rect.height * 0.42);
+      const distance = Math.hypot(dx, dy);
+      if (distance < 1) {
+        fishResetPupils();
+        return;
+      }
+      const strength = Math.min(1, distance / 70);
+      const offsetX = (dx / distance) * 3.6 * strength * fishState.facing;
+      const offsetY = (dy / distance) * 3.2 * strength;
+      for (const pupil of fish.pupils) {
+        pupil.style.transform = `translate(${offsetX.toFixed(2)}px, ${offsetY.toFixed(2)}px)`;
+      }
+    });
+  }
+
+  function fishHops() {
+    if (!fish.root) return;
+    fish.root.classList.remove("is-petting", "is-dropping");
+    void fish.root.offsetWidth;
+    fish.root.classList.add("is-petting");
+    window.clearTimeout(fishState.hopTimer);
+    fishState.hopTimer = window.setTimeout(() => fish.root.classList.remove("is-petting"), 700);
+  }
+
+  function fishDropBounce() {
+    if (!fish.root) return;
+    fish.root.classList.remove("is-dropping", "is-petting");
+    void fish.root.offsetWidth;
+    fish.root.classList.add("is-dropping");
+    window.clearTimeout(fishState.dropTimer);
+    fishState.dropTimer = window.setTimeout(() => fish.root.classList.remove("is-dropping"), 560);
+  }
+
+  function fishSetTilt(stepX) {
+    if (!fish.root) return;
+    fishState.tiltValue = fishClamp(stepX * 1.1, -12, 12);
+    if (!fishState.tiltFrame) {
+      fishState.tiltFrame = window.requestAnimationFrame(() => {
+        fishState.tiltFrame = 0;
+        fish.root.style.setProperty("--fish-tilt", `${fishState.tiltValue.toFixed(1)}deg`);
+      });
+    }
+    window.clearTimeout(fishState.tiltTimer);
+    fishState.tiltTimer = window.setTimeout(() => fishClearTilt(), 110);
+  }
+
+  function fishClearTilt() {
+    if (!fish.root) return;
+    window.cancelAnimationFrame(fishState.tiltFrame);
+    fishState.tiltFrame = 0;
+    fishState.tiltValue = 0;
+    fish.root.style.setProperty("--fish-tilt", "0deg");
+  }
+
+  function fishSetFacing(facing) {
+    if (facing === fishState.facing) return;
+    fishState.facing = facing;
+    fish.root.style.setProperty("--fish-face", facing === -1 ? "-1" : "1");
+  }
+
+  function fishBurst(count, big) {
+    if (!fish.effects || fishReducedMotion()) return;
+    const glyphs = ["♥", "♥", "✦"];
+    for (let index = 0; index < count; index += 1) {
+      const isBubble = Math.random() < 0.45;
+      const node = document.createElement("span");
+      node.className = `fish-particle${isBubble ? " fish-particle--bubble" : ""}`;
+      const size = isBubble ? 6 + Math.random() * 10 : 10 + Math.random() * 9;
+      node.textContent = isBubble ? "" : glyphs[Math.floor(Math.random() * glyphs.length)];
+      node.style.setProperty("--x", `${28 + Math.random() * 52}%`);
+      node.style.setProperty("--y", `${38 + Math.random() * 30}%`);
+      node.style.setProperty("--size", `${size.toFixed(1)}px`);
+      node.style.setProperty("--dx", `${(Math.random() - 0.5) * (big ? 150 : 100)}px`);
+      node.style.setProperty("--dy", `${-50 - Math.random() * (big ? 100 : 65)}px`);
+      node.style.setProperty("--delay", `${(Math.random() * 0.16).toFixed(2)}s`);
+      node.style.setProperty("--scale", `${(0.8 + Math.random() * 0.5).toFixed(2)}`);
+      if (!isBubble) node.style.setProperty("--color", Math.random() < 0.5 ? "#ff8fa8" : "#7fdcff");
+      fish.effects.append(node);
+      node.addEventListener("animationend", () => node.remove(), { once: true });
+      window.setTimeout(() => node.remove(), 2200);
+    }
+  }
+
+  function fishPet() {
+    if (!fish.root) return;
+    fishWake();
+    fishState.pets += 1;
+    fishSave();
+    const milestone = fishState.pets % 10 === 0;
+    fishHops();
+    fishBurst(milestone ? 14 : 6, milestone);
+    fishSpeak(fishPetLine(viewCounts().today));
+  }
+
+  function fishOnTaskDone(todo) {
+    if (!fish.root) return;
+    fishWake();
+    const remaining = viewCounts().today;
+    const isToday = Boolean(todo) && todo.dueDate === dateKey();
+    const allDone = isToday && remaining === 0;
+    fishHops();
+    fishBurst(allDone ? 18 : 9, allDone);
+    fishSpeak(fishTaskDoneLine(remaining, isToday), allDone ? 5200 : FISH_SPEECH_DURATION);
+  }
+
+  function fishPointerDown(event) {
+    if (!fish.root || (event.button !== undefined && event.button !== 0)) return;
+    fishWake();
+    fishState.dragging = false;
+    fishState.pointerId = event.pointerId;
+    fishState.startX = event.clientX;
+    fishState.startY = event.clientY;
+    fishState.originX = fishState.x;
+    fishState.originY = fishState.y;
+    fishState.lastClientX = event.clientX;
+    try {
+      fish.button.setPointerCapture(event.pointerId);
+    } catch (error) {
+      // 某些环境不支持指针捕获，拖动仍可通过普通事件继续。
+    }
+  }
+
+  function fishPointerMove(event) {
+    if (event.pointerId !== fishState.pointerId) return;
+    const dx = event.clientX - fishState.startX;
+    const dy = event.clientY - fishState.startY;
+    if (!fishState.dragging) {
+      if (Math.hypot(dx, dy) < FISH_DRAG_THRESHOLD) return;
+      fishState.dragging = true;
+      fish.root.classList.add("is-dragging");
+      fishWake();
+      fishResetPupils();
+      fishSpeak(fishPick(FISH_DRAG_LINES), 2000);
+    }
+    event.preventDefault();
+    const stepX = event.clientX - fishState.lastClientX;
+    fishState.lastClientX = event.clientX;
+    fishPlace(fishState.originX + dx, fishState.originY + dy, false);
+    if (Math.abs(stepX) > 0.5) {
+      fishSetTilt(stepX);
+      fishSetFacing(stepX < 0 ? -1 : 1);
+    }
+  }
+
+  function fishPointerUp(event) {
+    if (event.pointerId !== fishState.pointerId) return;
+    fishState.pointerId = null;
+    if (!fishState.dragging) return;
+    fishState.dragging = false;
+    fish.root.classList.remove("is-dragging");
+    fishClearTilt();
+    fishState.suppressClickUntil = Date.now() + 350;
+    fishSave();
+    fishDropBounce();
+    fishSpeak(fishPick(FISH_DROP_LINES), 2200);
+  }
+
+  function initFish() {
+    if (!fish.root || !fish.button) return;
+    fish.root.hidden = false;
+    const saved = fishLoad();
+    fishState.pets = saved ? saved.pets : 0;
+    fishMeasure();
+    const margin = 18;
+    const bottomMargin = window.innerWidth <= 900 ? 18 : 64;
+    const startX = saved ? saved.x : window.innerWidth - fishState.width - margin;
+    const startY = saved ? saved.y : window.innerHeight - fishState.height - bottomMargin;
+    fishPlace(startX, startY, false);
+
+    fish.button.addEventListener("pointerdown", fishPointerDown);
+    fish.button.addEventListener("pointermove", fishPointerMove);
+    fish.button.addEventListener("pointerup", fishPointerUp);
+    fish.button.addEventListener("pointercancel", fishPointerUp);
+    fish.button.addEventListener("pointerenter", () => fishWake());
+    fish.button.addEventListener("focus", () => fishWake());
+    fish.button.addEventListener("click", (event) => {
+      if (Date.now() < fishState.suppressClickUntil) {
+        event.preventDefault();
+        return;
+      }
+      fishPet();
+    });
+    fish.button.addEventListener("keydown", (event) => {
+      const step = event.shiftKey ? 48 : 20;
+      const moves = {
+        ArrowLeft: [-step, 0],
+        ArrowRight: [step, 0],
+        ArrowUp: [0, -step],
+        ArrowDown: [0, step],
+      };
+      const move = moves[event.key];
+      if (!move) return;
+      event.preventDefault();
+      fishWake();
+      if (move[0] !== 0) fishSetFacing(move[0] < 0 ? -1 : 1);
+      fishPlace(fishState.x + move[0], fishState.y + move[1], true);
+      fishHops();
+    });
+
+    window.addEventListener("pointermove", fishTrackPointer, { passive: true });
+    document.addEventListener("pointerleave", fishResetPupils);
+    window.addEventListener("resize", () => {
+      fishMeasure();
+      fishPlace(fishState.x, fishState.y, true);
+      fishPositionBubble();
+    });
+
+    fishArmSleep();
+
+    if (!saved) {
+      window.setTimeout(() => {
+        if (!fishState.sleeping && fish.bubble.hidden) {
+          fishSpeak("点我摸摸，也可以拖我换位置～", 5200);
+        }
+      }, 1000);
+    }
+  }
+
   // ---- 事件绑定 ----
 
   els.dialogForm.addEventListener("submit", handleSubmit);
@@ -862,4 +1293,5 @@
 
   initTheme();
   render();
+  initFish();
 })();
