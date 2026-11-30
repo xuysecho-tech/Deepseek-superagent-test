@@ -572,7 +572,7 @@
     saveTodos();
     render();
     announce(todo.done ? `已完成「${todo.title}」` : `已恢复「${todo.title}」`);
-    if (todo.done) fishOnTaskDone();
+    if (todo.done) fishOnTaskDone(todo);
   }
 
   function deleteTodo(id) {
@@ -822,15 +822,18 @@
     return fishPick(lines);
   }
 
-  function fishTaskDoneLine(remaining) {
-    if (remaining === 0) {
+  function fishTaskDoneLine(remaining, isToday) {
+    if (isToday && remaining === 0) {
       return fishPick(["今天的待办全清空啦，摸鱼时间到！", "全部完成，我宣布今天你最棒！", "收工！要不要一起去吐泡泡？"]);
     }
-    return fishPick([
-      `好耶！又完成一项，还剩 ${remaining} 项～`,
-      `干得漂亮！还剩 ${remaining} 项，继续继续。`,
-      "进度 +1，我好像又胖了一点。",
-    ]);
+    if (isToday) {
+      return fishPick([
+        `好耶！又完成一项，还剩 ${remaining} 项～`,
+        `干得漂亮！还剩 ${remaining} 项，继续继续。`,
+        "进度 +1，我好像又胖了一点。",
+      ]);
+    }
+    return fishPick(["好耶！又完成一项～", "干得漂亮！离摸鱼又近一步。", "完成一项，奖励一个泡泡。"]);
   }
 
   function fishLoad() {
@@ -1045,14 +1048,15 @@
     fishSpeak(fishPetLine(viewCounts().today));
   }
 
-  function fishOnTaskDone() {
+  function fishOnTaskDone(todo) {
     if (!fish.root) return;
     fishWake();
     const remaining = viewCounts().today;
-    const allDone = remaining === 0;
+    const isToday = Boolean(todo) && todo.dueDate === dateKey();
+    const allDone = isToday && remaining === 0;
     fishHops();
     fishBurst(allDone ? 18 : 9, allDone);
-    fishSpeak(fishTaskDoneLine(remaining), allDone ? 5200 : FISH_SPEECH_DURATION);
+    fishSpeak(fishTaskDoneLine(remaining, isToday), allDone ? 5200 : FISH_SPEECH_DURATION);
   }
 
   function fishPointerDown(event) {
