@@ -1174,7 +1174,7 @@ textarea {
   background: rgba(128, 128, 128, 0.16);
 }
 
-/* 大肥鱼挂件 */
+/* 鲸鱼娘挂件（内部沿用 fish 前缀） */
 
 .fish-widget {
   --fish-face: 1;
@@ -1183,7 +1183,7 @@ textarea {
   top: 0;
   left: 0;
   z-index: 18;
-  width: clamp(112px, 12vw, 176px);
+  width: clamp(112px, 13vw, 188px);
   transform: translate3d(0, 0, 0);
   will-change: transform;
   pointer-events: none;
@@ -1229,32 +1229,46 @@ textarea {
   transform: scaleX(var(--fish-face)) rotate(var(--fish-tilt));
   transform-origin: 50% 60%;
   transition: transform 0.24s ease;
-  filter: drop-shadow(0 12px 16px rgba(95, 55, 40, 0.16)) drop-shadow(0 2px 3px rgba(95, 55, 40, 0.12));
+  filter: drop-shadow(0 12px 18px rgba(30, 55, 140, 0.24)) drop-shadow(0 2px 4px rgba(25, 40, 100, 0.16));
 }
 
 :root[data-theme="dark"] .fish__svg {
-  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(255, 150, 90, 0.14));
+  filter: drop-shadow(0 16px 26px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 20px rgba(77, 107, 254, 0.28));
 }
 
 .fish__tail,
-.fish__dorsal,
-.fish__fin {
+.fish__fin,
+.fish__ahoge,
+.fish__steam {
   transform-box: fill-box;
 }
 
 .fish__tail {
-  transform-origin: right center;
-  animation: fish-tail 2.9s ease-in-out infinite;
-}
-
-.fish__dorsal {
-  transform-origin: 50% 100%;
-  animation: fish-dorsal 3.4s ease-in-out infinite;
+  transform-origin: 8% 55%;
+  animation: whale-tail 3.4s ease-in-out infinite;
 }
 
 .fish__fin {
+  animation: whale-fin 3s ease-in-out infinite;
+}
+
+.fish__fin--left {
+  transform-origin: right center;
+}
+
+.fish__fin--right {
   transform-origin: left center;
-  animation: fish-fin 2.2s ease-in-out infinite;
+  animation-delay: -1.5s;
+}
+
+.fish__ahoge {
+  transform-origin: 50% 100%;
+  animation: whale-ahoge 2.6s ease-in-out infinite;
+}
+
+.fish__steam {
+  transform-origin: center;
+  animation: whale-steam 3.2s ease-in-out infinite;
 }
 
 .fish__eye {
@@ -1273,11 +1287,15 @@ textarea {
 
 .fish:hover .fish__tail,
 .fish:focus-visible .fish__tail {
-  animation-duration: 1.7s;
+  animation-duration: 1.8s;
 }
 
 .fish:hover .fish__fin {
-  animation-duration: 1.2s;
+  animation-duration: 1.6s;
+}
+
+.fish:hover .fish__ahoge {
+  animation-duration: 1.4s;
 }
 
 .fish__zzz {
@@ -1406,7 +1424,7 @@ textarea {
   left: var(--x, 50%);
   font-size: var(--size, 14px);
   line-height: 1;
-  color: var(--color, #ff6f8e);
+  color: var(--color, #7fb8ff);
   opacity: 0;
   transform: translate(-50%, -50%);
   animation: fish-particle 1.15s ease-out var(--delay, 0s) forwards;
@@ -1432,33 +1450,47 @@ textarea {
   }
 }
 
-@keyframes fish-tail {
-  0%,
-  100% {
-    transform: rotate(-7deg);
-  }
-  50% {
-    transform: rotate(7deg);
-  }
-}
-
-@keyframes fish-dorsal {
-  0%,
-  100% {
-    transform: rotate(-1.5deg);
-  }
-  50% {
-    transform: rotate(2deg);
-  }
-}
-
-@keyframes fish-fin {
+@keyframes whale-tail {
   0%,
   100% {
     transform: rotate(-4deg);
   }
   50% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes whale-fin {
+  0%,
+  100% {
+    transform: rotate(-5deg);
+  }
+  50% {
+    transform: rotate(6deg);
+  }
+}
+
+@keyframes whale-ahoge {
+  0%,
+  100% {
+    transform: rotate(-6deg);
+  }
+  50% {
     transform: rotate(7deg);
+  }
+}
+
+@keyframes whale-steam {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  25% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-10px);
   }
 }
 

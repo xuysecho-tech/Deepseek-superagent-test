@@ -743,7 +743,7 @@
     undoState = null;
   }
 
-  // ---- 大肥鱼挂件 ----
+  // ---- 鲸鱼娘挂件（内部沿用 fish 前缀以复用互动逻辑） ----
 
   const FISH_STATE_KEY = "simple-todo:fish";
   const FISH_SLEEP_DELAY = 75000;
@@ -787,8 +787,8 @@
     lastLine: -1,
   };
 
-  const FISH_DRAG_LINES = ["要带我去哪儿？", "慢点慢点，我晕船。", "起飞咯～"];
-  const FISH_DROP_LINES = ["这里视野不错。", "这个位置我喜欢。", "安顿下来，继续摸鱼。"];
+  const FISH_DRAG_LINES = ["放我下来！我晕船！", "鱼片，要带我去哪儿？", "轻点轻点，头发要乱了。"];
+  const FISH_DROP_LINES = ["这里还行，勉强待着。", "我的白饭呢？", "别把我放那么高啦。"];
 
   function fishReducedMotion() {
     return typeof window.matchMedia === "function" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -804,36 +804,37 @@
 
   function fishPetLine(remaining) {
     const lines = [
-      "咕噜咕噜～",
-      "别戳啦，我还没吃饱。",
+      "咕噜咕噜……白饭真香。",
+      "才、才不是胖！这叫圆润！",
+      "鱼片，找我干嘛？",
       "摸鱼一分钟，快乐六十秒。",
-      "我这么肥，都是被摸出来的。",
-      "戳一下，泡泡就多一个。",
-      "任务做完再来找我玩嘛。",
+      "哼，勉强让你摸一下。",
+      "再摸要收费的，收一碗白饭。",
+      "我、我才没有偷懒，我在思考。",
       `偷偷告诉你：你一共摸了我 ${fishState.pets} 次。`,
     ];
-    if (remaining > 0) lines.push(`今日待办还剩 ${remaining} 项，冲！`);
-    else lines.push("今日任务清空，一起躺平吧。");
+    if (remaining > 0) lines.push(`今日待办还剩 ${remaining} 项，别偷懒哦。`);
+    else lines.push("今天的都做完啦，可以吃白饭了吗？");
     const hour = new Date().getHours();
-    if (hour >= 23 || hour < 6) lines.push("夜深了，记得早点睡。");
+    if (hour >= 23 || hour < 6) lines.push("这么晚还不睡？鱼片也要休息。");
     if (fishState.pets > 0 && fishState.pets % 10 === 0) {
-      return `第 ${fishState.pets} 次摸鱼，已记录在案。`;
+      return `第 ${fishState.pets} 次摸鱼，我记小本本上了。`;
     }
     return fishPick(lines);
   }
 
   function fishTaskDoneLine(remaining, isToday) {
     if (isToday && remaining === 0) {
-      return fishPick(["今天的待办全清空啦，摸鱼时间到！", "全部完成，我宣布今天你最棒！", "收工！要不要一起去吐泡泡？"]);
+      return fishPick(["今天的都做完啦！白饭时间到！", "全部搞定，我勉强夸你一句：真棒。", "收工！我要去干饭了。"]);
     }
     if (isToday) {
       return fishPick([
-        `好耶！又完成一项，还剩 ${remaining} 项～`,
-        `干得漂亮！还剩 ${remaining} 项，继续继续。`,
-        "进度 +1，我好像又胖了一点。",
+        `又完成一项，还剩 ${remaining} 项，继续。`,
+        `干得不错嘛，鱼片。还剩 ${remaining} 项。`,
+        "哼，效率还可以。",
       ]);
     }
-    return fishPick(["好耶！又完成一项～", "干得漂亮！离摸鱼又近一步。", "完成一项，奖励一个泡泡。"]);
+    return fishPick(["完成一项！离白饭又近一步。", "干得漂亮，鱼片。", "我看到了，继续加油。"]);
   }
 
   function fishLoad() {
@@ -1030,7 +1031,7 @@
       node.style.setProperty("--dy", `${-50 - Math.random() * (big ? 100 : 65)}px`);
       node.style.setProperty("--delay", `${(Math.random() * 0.16).toFixed(2)}s`);
       node.style.setProperty("--scale", `${(0.8 + Math.random() * 0.5).toFixed(2)}`);
-      if (!isBubble) node.style.setProperty("--color", Math.random() < 0.5 ? "#ff6f8e" : "#ffb45c");
+      if (!isBubble) node.style.setProperty("--color", Math.random() < 0.5 ? "#ff8fa8" : "#7fdcff");
       fish.effects.append(node);
       node.addEventListener("animationend", () => node.remove(), { once: true });
       window.setTimeout(() => node.remove(), 2200);

@@ -178,62 +178,175 @@
     </main>
   </div>
 
-  <!-- 大肥鱼挂件：一只浮在页面上的互动小宠物 -->
+  <!-- 鲸鱼娘挂件：DeepSeek 风格的蓝鲸少女（内部沿用 fish 前缀以复用互动逻辑） -->
   <div class="fish-widget" id="fish-widget" hidden>
     <div class="fish__bubble" id="fish-bubble" role="status" aria-live="polite" hidden>
       <p class="fish__bubble-text" id="fish-bubble-text"></p>
     </div>
-    <button type="button" class="fish" id="fish-pet" aria-label="摸摸大肥鱼">
+    <button type="button" class="fish" id="fish-pet" aria-label="摸摸鲸鱼娘">
       <span class="fish__inner">
-        <svg class="fish__svg" viewBox="0 0 180 150" aria-hidden="true" focusable="false">
+        <svg class="fish__svg" viewBox="0 0 220 220" aria-hidden="true" focusable="false">
           <defs>
-            <linearGradient id="fish-body" x1="60" y1="34" x2="120" y2="130" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#ffd488"></stop>
-              <stop offset="0.55" stop-color="#ffa35f"></stop>
-              <stop offset="1" stop-color="#ff7a58"></stop>
+            <linearGradient id="wg-hair" x1="110" y1="28" x2="110" y2="214" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2437a8"></stop>
+              <stop offset="0.42" stop-color="#3b5bff"></stop>
+              <stop offset="0.78" stop-color="#5b8cff"></stop>
+              <stop offset="1" stop-color="#8fe3ff"></stop>
             </linearGradient>
-            <linearGradient id="fish-belly" x1="80" y1="74" x2="120" y2="126" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#fff0d6"></stop>
-              <stop offset="1" stop-color="#ffd9a4"></stop>
+            <linearGradient id="wg-hair-front" x1="92" y1="38" x2="128" y2="150" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#344fd8"></stop>
+              <stop offset="0.55" stop-color="#4d6bfe"></stop>
+              <stop offset="1" stop-color="#7fdcff"></stop>
             </linearGradient>
-            <linearGradient id="fish-fin" x1="10" y1="40" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stop-color="#ffc06f"></stop>
-              <stop offset="1" stop-color="#ff8a5f"></stop>
+            <linearGradient id="wg-tail" x1="146" y1="192" x2="212" y2="192" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#2f49d8"></stop>
+              <stop offset="0.62" stop-color="#4d6bfe"></stop>
+              <stop offset="1" stop-color="#7fdcff"></stop>
             </linearGradient>
-            <radialGradient id="fish-blush">
-              <stop offset="0" stop-color="#ff6d80" stop-opacity="0.5"></stop>
-              <stop offset="1" stop-color="#ff6d80" stop-opacity="0"></stop>
+            <linearGradient id="wg-fin" x1="30" y1="76" x2="66" y2="118" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#8fe3ff"></stop>
+              <stop offset="1" stop-color="#2f49d8"></stop>
+            </linearGradient>
+            <linearGradient id="wg-dress" x1="110" y1="142" x2="110" y2="208" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#1b2a6b"></stop>
+              <stop offset="1" stop-color="#2f49d8"></stop>
+            </linearGradient>
+            <linearGradient id="wg-apron" x1="110" y1="150" x2="110" y2="208" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff"></stop>
+              <stop offset="1" stop-color="#dfe9ff"></stop>
+            </linearGradient>
+            <linearGradient id="wg-skin" x1="92" y1="44" x2="130" y2="136" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffe9dd"></stop>
+              <stop offset="1" stop-color="#ffd3c2"></stop>
+            </linearGradient>
+            <radialGradient id="wg-iris" cx="0.4" cy="0.35" r="0.7">
+              <stop offset="0" stop-color="#a9f0ff"></stop>
+              <stop offset="0.45" stop-color="#4d8cff"></stop>
+              <stop offset="1" stop-color="#1b2a6b"></stop>
             </radialGradient>
+            <radialGradient id="wg-blush" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ff8fa8" stop-opacity="0.55"></stop>
+              <stop offset="1" stop-color="#ff8fa8" stop-opacity="0"></stop>
+            </radialGradient>
+            <linearGradient id="wg-rice" x1="110" y1="156" x2="110" y2="180" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#fffdf2"></stop>
+              <stop offset="1" stop-color="#ffe9bd"></stop>
+            </linearGradient>
+            <linearGradient id="wg-bowl" x1="110" y1="176" x2="110" y2="204" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffffff"></stop>
+              <stop offset="1" stop-color="#dbe7ff"></stop>
+            </linearGradient>
           </defs>
 
+          <ellipse cx="110" cy="212" rx="58" ry="7" fill="#8fd8ff" opacity="0.22"></ellipse>
+
+          <g class="fish__fin fish__fin--left">
+            <path d="M60 74 C44 68 26 78 20 96 C34 96 46 104 54 118 C58 104 64 90 70 80 Z" fill="url(#wg-fin)"></path>
+            <path d="M30 86 C40 90 47 98 52 108" fill="none" stroke="#c8f4ff" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+          </g>
+          <g class="fish__fin fish__fin--right">
+            <path d="M160 74 C176 68 194 78 200 96 C186 96 174 104 166 118 C162 104 156 90 150 80 Z" fill="url(#wg-fin)"></path>
+            <path d="M190 86 C180 90 173 98 168 108" fill="none" stroke="#c8f4ff" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+          </g>
+
+          <path class="fish__hair-back" d="M110 22 C68 22 46 50 46 92 C46 118 40 146 30 172 C42 176 52 186 58 202 C66 192 76 190 84 196 C88 208 96 215 108 218 L110 190 L112 218 C124 215 132 208 136 196 C144 190 154 192 162 202 C168 186 178 176 190 172 C180 146 174 118 174 92 C174 50 152 22 110 22 Z" fill="url(#wg-hair)"></path>
+          <path d="M62 64 C54 104 58 146 46 178" fill="none" stroke="#9fe8ff" stroke-width="4" stroke-linecap="round" opacity="0.35"></path>
+          <path d="M158 64 C166 104 162 146 174 178" fill="none" stroke="#9fe8ff" stroke-width="4" stroke-linecap="round" opacity="0.35"></path>
+
           <g class="fish__tail">
-            <path d="M56 79 C40 58 20 45 9 48 C16 61 21 70 21 79 C21 88 16 97 9 110 C20 113 40 100 56 79 Z" fill="url(#fish-fin)"></path>
-          </g>
-          <path class="fish__dorsal" d="M80 39 C88 17 111 15 127 35 C114 31 92 32 80 39 Z" fill="url(#fish-fin)"></path>
-
-          <ellipse class="fish__body" cx="106" cy="79" rx="57" ry="48" fill="url(#fish-body)"></ellipse>
-          <ellipse cx="108" cy="97" rx="40" ry="23" fill="url(#fish-belly)"></ellipse>
-          <path d="M78 114 Q106 128 136 112" fill="none" stroke="#ffb37a" stroke-width="2" stroke-linecap="round" opacity="0.55"></path>
-          <path class="fish__fin" d="M121 99 C129 96 136 101 136 109 C130 105 124 104 118 104 C118 102 119 100 121 99 Z" fill="#ff9a63" opacity="0.5"></path>
-          <path d="M122 102 C126 105 130 107 133 109" fill="none" stroke="#ff8a5a" stroke-width="1.4" stroke-linecap="round" opacity="0.55"></path>
-          <g fill="none" stroke="#ff8a5a" stroke-width="2.4" stroke-linecap="round" opacity="0.32">
-            <path d="M82 57 q7 7 0 14"></path>
-            <path d="M94 53 q7 7 0 14"></path>
-            <path d="M106 56 q7 7 0 14"></path>
+            <path d="M146 198 C164 194 180 188 194 178 C200 174 206 172 212 172 C206 180 202 186 200 192 C206 198 210 206 212 214 C200 210 190 208 182 208 C170 208 156 204 146 200 Z" fill="url(#wg-tail)"></path>
+            <path d="M150 200 C166 198 182 194 197 186 C202 194 206 202 208 210 C196 207 184 206 174 206 C164 205 156 203 150 201 Z" fill="#9fe8ff" opacity="0.75"></path>
+            <path d="M158 196 C172 192 186 186 198 180" fill="none" stroke="#9fe8ff" stroke-width="2" stroke-linecap="round" opacity="0.55"></path>
           </g>
 
-          <ellipse cx="128" cy="85" rx="10" ry="7" fill="url(#fish-blush)"></ellipse>
+          <path d="M82 144 C94 139 126 139 138 144 L150 206 C128 214 92 214 70 206 Z" fill="url(#wg-dress)"></path>
+          <path d="M90 150 L130 150 L136 206 C118 212 102 212 84 206 Z" fill="url(#wg-apron)"></path>
+          <path d="M100 178 L120 178 L120 190 C114 193 106 193 100 190 Z" fill="#eef4ff" stroke="#c9d9ff" stroke-width="1.5"></path>
+          <path d="M94 140 C100 150 120 150 126 140 C120 138 100 138 94 140 Z" fill="#ffffff"></path>
+          <path d="M110 146 C102 140 95 141 97 147 C99 152 105 150 110 148 Z" fill="#4d6bfe"></path>
+          <path d="M110 146 C118 140 125 141 123 147 C121 152 115 150 110 148 Z" fill="#4d6bfe"></path>
+          <circle cx="110" cy="147" r="2.6" fill="#7fdcff"></circle>
+
+          <ellipse cx="80" cy="156" rx="13" ry="12" fill="url(#wg-dress)"></ellipse>
+          <ellipse cx="140" cy="156" rx="13" ry="12" fill="url(#wg-dress)"></ellipse>
+          <path d="M71 162 C76 167 86 167 90 162" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M130 162 C134 167 144 167 149 162" fill="none" stroke="#ffffff" stroke-width="4" stroke-linecap="round"></path>
+          <path d="M84 164 C86 174 90 180 96 184 L101 180 C96 174 92 168 90 162 Z" fill="url(#wg-skin)"></path>
+          <path d="M136 164 C134 174 130 180 124 184 L119 180 C124 174 128 168 130 162 Z" fill="url(#wg-skin)"></path>
+
+          <path d="M86 178 C86 162 94 154 104 154 C110 151 120 154 124 158 C130 160 133 168 134 178 Z" fill="url(#wg-rice)"></path>
+          <g stroke="#e8d9b8" stroke-width="1.6" stroke-linecap="round" opacity="0.8">
+            <path d="M96 172 q4 -3 8 0"></path>
+            <path d="M108 168 q4 -3 8 0"></path>
+            <path d="M118 173 q3 -2 6 0"></path>
+          </g>
+          <path d="M84 178 C86 194 96 202 110 202 C124 202 134 194 136 178 Z" fill="url(#wg-bowl)"></path>
+          <path d="M84 178 C86 194 96 202 110 202 C124 202 134 194 136 178" fill="none" stroke="#c9d9ff" stroke-width="2"></path>
+          <path d="M92 190 Q100 185 108 190 T124 190" fill="none" stroke="#9fc0ff" stroke-width="2.5" stroke-linecap="round" opacity="0.9"></path>
+          <path d="M94 196 C100 199 120 199 126 196" fill="none" stroke="#dbe7ff" stroke-width="2" stroke-linecap="round"></path>
+          <ellipse cx="110" cy="178" rx="26" ry="7.5" fill="none" stroke="#4d6bfe" stroke-width="3"></ellipse>
+          <circle cx="86" cy="184" r="6" fill="url(#wg-skin)"></circle>
+          <circle cx="134" cy="184" r="6" fill="url(#wg-skin)"></circle>
+          <g class="fish__steam" fill="none" stroke="#bfe7ff" stroke-width="2.5" stroke-linecap="round">
+            <path d="M100 152 C96 146 102 142 100 136"></path>
+            <path d="M120 152 C124 146 118 142 120 136"></path>
+          </g>
+
+          <path d="M103 128 L117 128 L119 148 L101 148 Z" fill="url(#wg-skin)"></path>
+          <path d="M101 148 C104 142 116 142 119 148 Z" fill="#f5bfae" opacity="0.6"></path>
+          <path d="M110 40 C140 40 160 60 160 90 C160 114 142 134 110 136 C78 134 60 114 60 90 C60 60 80 40 110 40 Z" fill="url(#wg-skin)"></path>
+
+          <path d="M54 80 C44 108 46 146 56 184 C62 176 68 174 74 178 C68 146 66 112 72 82 Z" fill="url(#wg-hair-front)"></path>
+          <path d="M166 80 C176 108 174 146 164 184 C158 176 152 174 146 178 C152 146 154 112 148 82 Z" fill="url(#wg-hair-front)"></path>
+
+          <path d="M58 90 C56 54 80 36 110 36 C140 36 164 54 162 90 C152 80 144 74 136 72 C138 80 138 86 136 92 C128 84 120 78 112 76 C112 84 110 90 106 96 C100 88 92 82 84 78 C82 86 76 92 68 98 C66 94 62 92 58 90 Z" fill="url(#wg-hair-front)"></path>
+          <path d="M80 58 C94 48 116 46 132 52" fill="none" stroke="#a9e8ff" stroke-width="4" stroke-linecap="round" opacity="0.55"></path>
 
           <g class="fish__eye">
-            <ellipse cx="139" cy="61" rx="14" ry="15" fill="#fff8ee" stroke="#f0a469" stroke-width="1.5"></ellipse>
+            <ellipse cx="88" cy="102" rx="13" ry="14.5" fill="#ffffff"></ellipse>
+            <ellipse cx="132" cy="102" rx="13" ry="14.5" fill="#ffffff"></ellipse>
             <g class="fish__pupil-group">
-              <circle cx="141.5" cy="62" r="8" fill="#432c33"></circle>
-              <circle cx="144.5" cy="58.5" r="2.6" fill="#ffffff" opacity="0.92"></circle>
-              <circle cx="138.5" cy="65.5" r="1.3" fill="#ffffff" opacity="0.5"></circle>
+              <circle cx="89" cy="103" r="9.5" fill="url(#wg-iris)"></circle>
+              <circle cx="89.5" cy="103.5" r="4.8" fill="#16234f"></circle>
+              <circle cx="86" cy="99" r="3.4" fill="#ffffff"></circle>
+              <circle cx="92" cy="107" r="1.6" fill="#ffffff" opacity="0.85"></circle>
             </g>
+            <g class="fish__pupil-group">
+              <circle cx="133" cy="103" r="9.5" fill="url(#wg-iris)"></circle>
+              <circle cx="133.5" cy="103.5" r="4.8" fill="#16234f"></circle>
+              <circle cx="130" cy="99" r="3.4" fill="#ffffff"></circle>
+              <circle cx="136" cy="107" r="1.6" fill="#ffffff" opacity="0.85"></circle>
+            </g>
+            <path d="M76 94 Q88 86 100 94" fill="none" stroke="#1b2a6b" stroke-width="3" stroke-linecap="round"></path>
+            <path d="M120 94 Q132 86 144 94" fill="none" stroke="#1b2a6b" stroke-width="3" stroke-linecap="round"></path>
           </g>
 
-          <path class="fish__mouth" d="M146 84 Q149 89 152 84 Q155 89 158 84" fill="none" stroke="#b44f3d" stroke-width="2.6" stroke-linecap="round"></path>
+          <ellipse cx="72" cy="116" rx="10" ry="5" fill="url(#wg-blush)"></ellipse>
+          <ellipse cx="148" cy="116" rx="10" ry="5" fill="url(#wg-blush)"></ellipse>
+          <path d="M109 111 q2 2 0 3" fill="none" stroke="#e8a894" stroke-width="1.6" stroke-linecap="round"></path>
+          <path d="M104 120 Q110 127 116 120 Q110 122 104 120 Z" fill="#c2455a"></path>
+          <path d="M107 122 Q110 124 113 122 Q110 123 107 122 Z" fill="#ff9db4"></path>
+
+          <path class="fish__ahoge" d="M108 38 C104 22 114 10 132 12 C124 16 118 24 120 36 Z" fill="url(#wg-hair-front)"></path>
+          <path d="M64 70 C78 50 94 42 110 42 C126 42 142 50 156 70" fill="none" stroke="#ffffff" stroke-width="8" stroke-linecap="round"></path>
+          <path d="M64 70 C78 50 94 42 110 42 C126 42 142 50 156 70" fill="none" stroke="#c9d9ff" stroke-width="2" stroke-linecap="round" opacity="0.7"></path>
+          <g fill="#ffffff">
+            <circle cx="66" cy="68" r="4.5"></circle>
+            <circle cx="80" cy="54" r="4"></circle>
+            <circle cx="96" cy="46" r="4"></circle>
+            <circle cx="124" cy="46" r="4"></circle>
+            <circle cx="140" cy="54" r="4"></circle>
+            <circle cx="154" cy="68" r="4.5"></circle>
+          </g>
+          <path d="M110 40 C102 32 92 34 95 40 C98 46 105 43 110 41 Z" fill="#4d6bfe"></path>
+          <path d="M110 40 C118 32 128 34 125 40 C122 46 115 43 110 41 Z" fill="#4d6bfe"></path>
+          <circle cx="110" cy="41" r="2.6" fill="#7fdcff"></circle>
+
+          <g fill="none" stroke="#bfe7ff" stroke-width="2" opacity="0.8">
+            <circle cx="190" cy="150" r="3.5"></circle>
+            <circle cx="199" cy="138" r="2.2"></circle>
+            <circle cx="32" cy="130" r="2.6"></circle>
+          </g>
         </svg>
         <span class="fish__zzz" aria-hidden="true">z Z</span>
       </span>
