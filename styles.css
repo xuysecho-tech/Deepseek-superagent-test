@@ -1174,6 +1174,369 @@ textarea {
   background: rgba(128, 128, 128, 0.16);
 }
 
+/* 大肥鱼挂件 */
+
+.fish-widget {
+  --fish-face: 1;
+  --fish-tilt: 0deg;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 18;
+  width: clamp(112px, 12vw, 176px);
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+  pointer-events: none;
+}
+
+.fish {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: grab;
+  pointer-events: auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.fish:active {
+  cursor: grabbing;
+}
+
+.fish:focus-visible {
+  border-radius: 22px;
+}
+
+.fish__inner {
+  position: relative;
+  display: block;
+  transform-origin: 50% 92%;
+  animation: fish-bob 3.8s ease-in-out infinite;
+}
+
+.fish__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  transform: scaleX(var(--fish-face)) rotate(var(--fish-tilt));
+  transform-origin: 50% 60%;
+  transition: transform 0.24s ease;
+  filter: drop-shadow(0 12px 16px rgba(95, 55, 40, 0.16)) drop-shadow(0 2px 3px rgba(95, 55, 40, 0.12));
+}
+
+:root[data-theme="dark"] .fish__svg {
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 16px rgba(255, 150, 90, 0.14));
+}
+
+.fish__tail,
+.fish__dorsal,
+.fish__fin {
+  transform-box: fill-box;
+}
+
+.fish__tail {
+  transform-origin: right center;
+  animation: fish-tail 2.9s ease-in-out infinite;
+}
+
+.fish__dorsal {
+  transform-origin: 50% 100%;
+  animation: fish-dorsal 3.4s ease-in-out infinite;
+}
+
+.fish__fin {
+  transform-origin: left center;
+  animation: fish-fin 2.2s ease-in-out infinite;
+}
+
+.fish__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fish-blink 5.6s ease-in-out infinite;
+}
+
+.fish__pupil-group {
+  transition: transform 0.12s ease-out;
+}
+
+.fish:hover .fish__svg {
+  transform: scaleX(var(--fish-face)) rotate(var(--fish-tilt)) scale(1.035);
+}
+
+.fish:hover .fish__tail,
+.fish:focus-visible .fish__tail {
+  animation-duration: 1.7s;
+}
+
+.fish:hover .fish__fin {
+  animation-duration: 1.2s;
+}
+
+.fish__zzz {
+  position: absolute;
+  top: -2%;
+  right: 3%;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.fish-widget.is-sleeping .fish__zzz {
+  animation: fish-zzz 2.8s ease-in-out infinite;
+}
+
+.fish-widget.is-sleeping .fish__eye {
+  animation: none;
+  transform: scaleY(0.1);
+}
+
+.fish-widget.is-sleeping .fish__inner {
+  animation-duration: 6s;
+}
+
+.fish-widget.is-dragging .fish__inner {
+  animation: none;
+}
+
+.fish-widget.is-dragging .fish__svg {
+  filter: drop-shadow(0 24px 24px rgba(95, 55, 40, 0.26)) drop-shadow(0 3px 4px rgba(95, 55, 40, 0.16));
+}
+
+.fish-widget.is-dragging .fish__tail {
+  animation-duration: 0.8s;
+}
+
+.fish-widget.is-petting .fish__inner {
+  animation: fish-hop 0.66s cubic-bezier(0.3, 0.8, 0.4, 1);
+}
+
+.fish-widget.is-petting .fish__tail {
+  animation-duration: 0.5s;
+}
+
+.fish-widget.is-dropping .fish__inner {
+  animation: fish-drop 0.52s cubic-bezier(0.3, 0.9, 0.4, 1);
+}
+
+.fish__bubble {
+  position: absolute;
+  bottom: calc(100% + 12px);
+  left: 50%;
+  z-index: 3;
+  width: max-content;
+  max-width: min(232px, calc(100vw - 32px));
+  margin: 0;
+  padding: 9px 13px 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 14px 30px -16px rgba(35, 38, 63, 0.45), 0 2px 8px rgba(35, 38, 63, 0.07);
+  font-size: 12.5px;
+  line-height: 1.55;
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(calc(-50% + var(--bubble-shift, 0px)), 5px) scale(0.96);
+  transform-origin: 50% 100%;
+  transition: opacity 0.16s ease, transform 0.18s ease;
+}
+
+.fish__bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -5.5px;
+  left: calc(50% - var(--bubble-shift, 0px));
+  width: 10px;
+  height: 10px;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  border-radius: 0 0 3px 0;
+  background: var(--card);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+.fish__bubble.is-visible {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--bubble-shift, 0px)), 0) scale(1);
+}
+
+.fish__bubble.is-below {
+  bottom: auto;
+  top: calc(100% + 12px);
+  transform-origin: 50% 0;
+}
+
+.fish__bubble.is-below::after {
+  top: -5.5px;
+  bottom: auto;
+  border-top: 1px solid var(--border);
+  border-right: 0;
+  border-bottom: 0;
+  border-left: 1px solid var(--border);
+  border-radius: 3px 0 0 0;
+}
+
+.fish__bubble-text {
+  margin: 0;
+}
+
+.fish__effects {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.fish-particle {
+  position: absolute;
+  top: var(--y, 55%);
+  left: var(--x, 50%);
+  font-size: var(--size, 14px);
+  line-height: 1;
+  color: var(--color, #ff6f8e);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  animation: fish-particle 1.15s ease-out var(--delay, 0s) forwards;
+}
+
+.fish-particle--bubble {
+  width: var(--size, 12px);
+  height: var(--size, 12px);
+  border: 1.5px solid rgba(255, 255, 255, 0.9);
+  border-radius: 50%;
+  background: rgba(185, 226, 255, 0.4);
+  box-shadow: inset -2px -2px 3px rgba(255, 255, 255, 0.7);
+  color: transparent;
+}
+
+@keyframes fish-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(-6px) rotate(1deg);
+  }
+}
+
+@keyframes fish-tail {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes fish-dorsal {
+  0%,
+  100% {
+    transform: rotate(-1.5deg);
+  }
+  50% {
+    transform: rotate(2deg);
+  }
+}
+
+@keyframes fish-fin {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+
+@keyframes fish-blink {
+  0%,
+  91%,
+  100% {
+    transform: scaleY(1);
+  }
+  94% {
+    transform: scaleY(0.08);
+  }
+  97% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes fish-hop {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  28% {
+    transform: translateY(-15px) scale(1.04, 0.96);
+  }
+  52% {
+    transform: translateY(2px) scale(0.97, 1.03);
+  }
+  72% {
+    transform: translateY(-5px) scale(1.01, 0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fish-drop {
+  0% {
+    transform: translateY(-7px) scale(1.03, 0.97);
+  }
+  45% {
+    transform: translateY(2px) scale(0.98, 1.02);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.01, 0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fish-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.8);
+  }
+  30% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(7px, -18px) scale(1.1);
+  }
+}
+
+@keyframes fish-particle {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.4);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -70px))) scale(var(--scale, 1));
+  }
+}
+
 @keyframes task-in {
   from {
     opacity: 0;

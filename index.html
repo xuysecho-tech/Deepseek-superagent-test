@@ -178,6 +178,69 @@
     </main>
   </div>
 
+  <!-- 大肥鱼挂件：一只浮在页面上的互动小宠物 -->
+  <div class="fish-widget" id="fish-widget" hidden>
+    <div class="fish__bubble" id="fish-bubble" role="status" aria-live="polite" hidden>
+      <p class="fish__bubble-text" id="fish-bubble-text"></p>
+    </div>
+    <button type="button" class="fish" id="fish-pet" aria-label="摸摸大肥鱼">
+      <span class="fish__inner">
+        <svg class="fish__svg" viewBox="0 0 180 150" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="fish-body" x1="60" y1="34" x2="120" y2="130" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffd488"></stop>
+              <stop offset="0.55" stop-color="#ffa35f"></stop>
+              <stop offset="1" stop-color="#ff7a58"></stop>
+            </linearGradient>
+            <linearGradient id="fish-belly" x1="80" y1="74" x2="120" y2="126" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#fff0d6"></stop>
+              <stop offset="1" stop-color="#ffd9a4"></stop>
+            </linearGradient>
+            <linearGradient id="fish-fin" x1="10" y1="40" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+              <stop offset="0" stop-color="#ffc06f"></stop>
+              <stop offset="1" stop-color="#ff8a5f"></stop>
+            </linearGradient>
+            <radialGradient id="fish-blush">
+              <stop offset="0" stop-color="#ff6d80" stop-opacity="0.5"></stop>
+              <stop offset="1" stop-color="#ff6d80" stop-opacity="0"></stop>
+            </radialGradient>
+          </defs>
+
+          <g class="fish__tail">
+            <path d="M56 79 C40 58 20 45 9 48 C16 61 21 70 21 79 C21 88 16 97 9 110 C20 113 40 100 56 79 Z" fill="url(#fish-fin)"></path>
+          </g>
+          <path class="fish__dorsal" d="M80 39 C88 17 111 15 127 35 C114 31 92 32 80 39 Z" fill="url(#fish-fin)"></path>
+
+          <ellipse class="fish__body" cx="106" cy="79" rx="57" ry="48" fill="url(#fish-body)"></ellipse>
+          <ellipse cx="108" cy="97" rx="40" ry="23" fill="url(#fish-belly)"></ellipse>
+          <path d="M78 114 Q106 128 136 112" fill="none" stroke="#ffb37a" stroke-width="2" stroke-linecap="round" opacity="0.55"></path>
+          <path class="fish__fin" d="M121 99 C129 96 136 101 136 109 C130 105 124 104 118 104 C118 102 119 100 121 99 Z" fill="#ff9a63" opacity="0.5"></path>
+          <path d="M122 102 C126 105 130 107 133 109" fill="none" stroke="#ff8a5a" stroke-width="1.4" stroke-linecap="round" opacity="0.55"></path>
+          <g fill="none" stroke="#ff8a5a" stroke-width="2.4" stroke-linecap="round" opacity="0.32">
+            <path d="M82 57 q7 7 0 14"></path>
+            <path d="M94 53 q7 7 0 14"></path>
+            <path d="M106 56 q7 7 0 14"></path>
+          </g>
+
+          <ellipse cx="128" cy="85" rx="10" ry="7" fill="url(#fish-blush)"></ellipse>
+
+          <g class="fish__eye">
+            <ellipse cx="139" cy="61" rx="14" ry="15" fill="#fff8ee" stroke="#f0a469" stroke-width="1.5"></ellipse>
+            <g class="fish__pupil-group">
+              <circle cx="141.5" cy="62" r="8" fill="#432c33"></circle>
+              <circle cx="144.5" cy="58.5" r="2.6" fill="#ffffff" opacity="0.92"></circle>
+              <circle cx="138.5" cy="65.5" r="1.3" fill="#ffffff" opacity="0.5"></circle>
+            </g>
+          </g>
+
+          <path class="fish__mouth" d="M146 84 Q149 89 152 84 Q155 89 158 84" fill="none" stroke="#b44f3d" stroke-width="2.6" stroke-linecap="round"></path>
+        </svg>
+        <span class="fish__zzz" aria-hidden="true">z Z</span>
+      </span>
+      <span class="fish__effects" id="fish-effects" aria-hidden="true"></span>
+    </button>
+  </div>
+
   <dialog class="dialog" id="task-dialog" aria-labelledby="dialog-title">
     <form class="dialog__form" id="task-form" novalidate>
       <header class="dialog__header">
